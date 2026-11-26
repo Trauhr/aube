@@ -475,7 +475,13 @@ body:has(.evs-back:not([hidden])) .assist,body:has(.evs-back:not([hidden])) .tab
 .leave{font-family:var(--f-round);font-weight:700;font-size:22px;font-variant-numeric:tabular-nums;line-height:1;min-width:76px}
 .leave small{display:block;font-family:var(--f-body);font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
 .leave.now{color:var(--danger)}
-.dep b{font-weight:600;display:block;overflow-wrap:anywhere}
+.dep{container-type:inline-size}
+.dep b{font-weight:600;display:block;overflow-wrap:break-word}
+.dep .leave small{white-space:nowrap}
+@container (max-width: 400px){
+  .dep li{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
+  .dep li .maplink{grid-column:2;justify-self:start}
+}
 .dep .sub{font-size:13px;color:var(--muted)}
 .maplink{font-size:13px;font-weight:600;color:var(--accent);text-decoration:none;background:var(--accent-soft);padding:6px 11px;border-radius:999px;white-space:nowrap}
 .maplink:hover{filter:brightness(.96)}
@@ -772,6 +778,154 @@ body.locked{overflow:hidden}
   .roadmap{grid-template-columns:minmax(0,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ======================================================================
+   Style sobre façon Apple (remplace l'habillage « verre + fond coloré »)
+   ====================================================================== */
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --ink:#1D1D1F; --muted:rgba(60,60,67,.62); --line:rgba(60,60,67,.13); --fill:rgba(118,118,128,.12); --fill2:rgba(118,118,128,.2);
+  --glass:#FFFFFF; --glass-strong:#FFFFFF; --glass-rim:transparent; --glass-hi:transparent; --sheen:transparent; --glass-shadow:none;
+  --accent:#007AFF; --accent-soft:rgba(0,122,255,.1); --dawn:#007AFF; --dawn-soft:rgba(0,122,255,.1); --violet:#007AFF;
+  --pro:#007AFF; --pro-soft:rgba(0,122,255,.12); --perso:#FF375F; --perso-soft:rgba(255,55,95,.12); --focus:#34C759; --focus-soft:rgba(52,199,89,.14);
+  --danger:#FF3B30; --danger-soft:rgba(255,59,48,.1);
+  --f-display:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-body:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --f-round:var(--f-display);
+  --r:14px; --seg-on:#FFFFFF; --float-shadow:0 6px 24px rgba(0,0,0,.08),0 0 0 .5px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#000000; --card:#1C1C1E; --ink:#F5F5F7; --muted:rgba(235,235,245,.6); --line:rgba(84,84,88,.55); --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.32);
+  --glass:#1C1C1E; --glass-strong:#2C2C2E; --accent:#0A84FF; --accent-soft:rgba(10,132,255,.18); --dawn:#0A84FF; --dawn-soft:rgba(10,132,255,.18); --violet:#0A84FF;
+  --pro:#0A84FF; --pro-soft:rgba(10,132,255,.2); --perso:#FF375F; --perso-soft:rgba(255,55,95,.2); --focus:#30D158; --focus-soft:rgba(48,209,88,.18);
+  --danger:#FF453A; --danger-soft:rgba(255,69,58,.18); --seg-on:#636366; --ring2:#30D158; --ring3:#0A84FF; --float-shadow:0 6px 24px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.1);
+}}
+:root[data-theme="dark"]{
+  --bg:#000000; --card:#1C1C1E; --ink:#F5F5F7; --muted:rgba(235,235,245,.6); --line:rgba(84,84,88,.55); --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.32);
+  --glass:#1C1C1E; --glass-strong:#2C2C2E; --accent:#0A84FF; --accent-soft:rgba(10,132,255,.18); --dawn:#0A84FF; --dawn-soft:rgba(10,132,255,.18); --violet:#0A84FF;
+  --pro:#0A84FF; --pro-soft:rgba(10,132,255,.2); --perso:#FF375F; --perso-soft:rgba(255,55,95,.2); --focus:#30D158; --focus-soft:rgba(48,209,88,.18);
+  --danger:#FF453A; --danger-soft:rgba(255,69,58,.18); --seg-on:#636366; --ring2:#30D158; --ring3:#0A84FF; --float-shadow:0 6px 24px rgba(0,0,0,.5),0 0 0 .5px rgba(255,255,255,.1);
+}
+
+/* fond et surfaces */
+html,body{background:var(--bg)}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.003em}
+.wallpaper{display:none}
+.glass,.card{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-radius:var(--r)}
+.glass::before,.card::before{display:none}
+
+/* barre latérale (ordinateur) */
+@media (min-width:901px){ .app{grid-template-columns:240px minmax(0,1fr)} }
+.side.glass{background:transparent;border-radius:0;box-shadow:none;margin:0;top:0;height:100vh;padding:26px 14px 18px;border-right:.5px solid var(--line)}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.nav button{border-radius:8px;padding:7px 10px;font-size:14.5px;font-weight:500;gap:11px}
+.nav button svg{color:var(--accent)}
+.nav button:hover{background:var(--fill)}
+.nav button[aria-current="page"]{background:var(--fill2);box-shadow:none;font-weight:600}
+
+/* en-tête de page */
+.main{padding-top:40px}
+.page-head h1{font-size:clamp(30px,3.2vw,36px);font-weight:700;letter-spacing:-.024em;line-height:1.1}
+.page-head p{font-size:15px;margin-top:6px}
+.eyebrow,#todayDate,.page-head .eyebrow{color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.01em}
+.card-h h2{font-size:19px;font-weight:600;letter-spacing:-.012em}
+.group-title{color:var(--muted)}
+
+/* boutons */
+.btn{background:var(--fill);color:var(--accent);box-shadow:none;font-weight:600;font-size:14px;padding:8px 15px}
+.btn:hover{background:var(--fill2);filter:none}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:none}
+.btn.primary:hover{background:var(--accent);filter:brightness(1.07)}
+.btn.ghost{background:none}
+.btn.ghost:hover{background:none;opacity:.75}
+.icon-btn{color:var(--muted)}
+.icon-btn:hover{background:var(--fill);color:var(--ink)}
+.icon-btn.del{color:var(--muted)}
+.icon-btn.del:hover{color:var(--danger);background:var(--danger-soft)}
+
+/* étiquettes : neutres, un point de couleur seulement pour le compte */
+.chip{font-weight:500;padding:1px 8px}
+.chip.pro,.chip.perso,.chip.aube,.chip.focus,.chip.ai{background:var(--fill);color:var(--muted)}
+.chip.pro::before,.chip.perso::before,.chip.focus::before{content:"";width:6px;height:6px;border-radius:50%;flex:none}
+.chip.pro::before{background:var(--pro)}.chip.perso::before{background:var(--perso)}.chip.focus::before{background:var(--focus)}
+.chip.late{background:none;color:var(--danger);padding-left:0}
+.prio,.prio[data-p]{color:var(--accent)}
+
+/* tuiles du jour */
+.stat .ic,.fstat .ic{background:var(--fill)!important;color:var(--accent)!important;box-shadow:none!important;animation:none!important}
+.stat b,.fstat .ftop b{font-family:var(--f-display);font-weight:600;letter-spacing:-.02em}
+.stat > span:last-child,.fstat .fmeta span{font-weight:500}
+.fstat .fbar i{background:var(--accent)}
+.fstat.on{box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+/* brief du matin : plus d'illustration, juste le texte */
+.horizon{height:auto;background:none;color:var(--ink);padding:18px 20px 0}
+.horizon svg,.sun{display:none}
+.horizon .meta{position:static;inset:auto;padding:0}
+.horizon .meta .eyebrow{color:var(--muted)}
+.horizon .meta h2{color:var(--ink);font-size:19px;font-weight:600;text-shadow:none;margin-top:3px}
+.brief-text{font-size:15.5px;line-height:1.55}
+
+/* objectifs, sélecteurs, petits éléments */
+.stepper button{background:var(--fill);box-shadow:none}
+.stepper button.plus{background:var(--accent-soft);color:var(--accent);box-shadow:none}
+.bar i{background:var(--accent)}
+.plan.feat{box-shadow:0 0 0 2px var(--accent)}
+.st-goal span{background:var(--card)}
+.brief .horizon{background:none!important}
+
+/* comptes : logos neutres, aperçu du widget au style Épuré */
+.acct-logo{background:var(--fill)!important;color:var(--accent)!important;box-shadow:none!important;font-size:14px}
+.chip.cat{background:var(--fill);color:var(--muted)}
+.chip.cat::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dot);flex:none}
+.wg-prev{background:#fff;color:#111;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 6px 18px rgba(0,0,0,.08);gap:0}
+.wg-prev b{font-size:10.5px;color:#F05A28;letter-spacing:.02em}
+.wg-prev em{font-style:normal;font-weight:300;font-size:30px;line-height:1.05}
+.wg-prev span{margin-top:auto;opacity:1;font-size:inherit;border-left:2.5px solid #2F6BFF;padding-left:6px}
+.wg-prev i{font-size:12px;font-weight:600;display:block}
+.wg-prev small{font-size:10px;color:#8A8A8E;opacity:1;display:block}
+
+/* semaine : aujourd'hui en couleur d'accent */
+.wk-h.today{color:var(--accent)}
+.wk-h.today b{background:var(--accent)}
+.wk-day.today{background-color:color-mix(in srgb,var(--accent) 3%,transparent)}
+
+/* agenda */
+.ev{border-left-width:3px}
+.tl .t{font-variant-numeric:tabular-nums}
+
+/* contrôle segmenté */
+.seg{background:var(--fill);border-radius:9px;padding:2px;gap:0}
+.seg button{border-radius:7px}
+.seg button[aria-pressed="true"]{background:var(--seg-on);box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+
+/* champs */
+.field input,.field select,.field textarea{background:var(--fill)}
+.field label{font-weight:500}
+
+/* assistant : barre blanche flottante, pastille d'accent sobre */
+.assist-bar.glass,.assist-sheet.glass{background:var(--card);box-shadow:var(--float-shadow)}
+.assist-bar::after{display:none}
+.assist-bar.thinking{box-shadow:var(--float-shadow),0 0 0 2px var(--accent-soft)}
+.orb{background:var(--accent-soft)!important;box-shadow:none!important;animation:none!important}
+.orb::after{inset:22%;border-radius:0;background:var(--accent);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.1 6.4L20.5 10l-6.4 2.1L12 18.5l-2.1-6.4L3.5 10l6.4-1.6z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.1 6.4L20.5 10l-6.4 2.1L12 18.5l-2.1-6.4L3.5 10l6.4-1.6z'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* notifications éphémères */
+.toast{background:var(--card);box-shadow:var(--float-shadow);-webkit-backdrop-filter:none;backdrop-filter:none}
+.toast::before{display:none}
+
+/* téléphone : barre du haut et barre d'onglets façon iOS */
+@media (max-width:900px){
+  .main{padding-top:0}
+  .top.glass{border-radius:0;margin:0 calc(-1 * max(16px,env(safe-area-inset-left,0px))) 8px;padding:10px 16px;top:0;
+    background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:none}
+  .tabbar.glass{left:0;right:0;bottom:0;border-radius:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+    background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--line)}
+  .tabbar button{color:var(--muted);font-size:10px;padding:4px 0;border-radius:0}
+  .tabbar button[aria-current="page"]{color:var(--accent);background:none;box-shadow:none}
+  .assist{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  .page-head h1{font-size:30px}
+}
 </style>
 <script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -1028,7 +1182,7 @@ body.locked{overflow:hidden}
       <section id="v-connect" class="view" hidden>
         <div class="wrap">
           <div class="page-head"><div><div class="eyebrow">Connexions & réglages</div><h1>Tout ton emploi du temps</h1><p>Tes agendas, tes notes, tes lieux : Aube réunit tout au même endroit et te prépare le brief chaque matin.</p></div><button class="btn" type="button" data-go="offre"><svg><use href="#i-star"/></svg>Aube Pro</button></div>
-          <div class="grid2">
+          <div class="grid2" id="msGrid">
             <article class="card acct">
               <div class="acct-top"><div class="acct-logo" style="background:var(--pro)">365</div><div><h2 style="font-size:17px">Outlook — Microsoft 365</h2><span class="status" id="msStpro"><i></i>Non connecté</span></div></div>
               <p>Ton compte pro. Aube récupérera :</p>
@@ -1092,7 +1246,7 @@ body.locked{overflow:hidden}
           <div>
             <div class="group-title">Widget iPhone</div>
             <article class="card wg-card">
-              <div class="wg-top"><div class="wg-prev" aria-hidden="true"><b>Aube</b><span>Prochain</span><i>Stochastic processes</i><small>13:30 · Salle 415</small></div>
+              <div class="wg-top"><div class="wg-prev" aria-hidden="true"><b>JEU.</b><em>26</em><span><i>Stochastic processes</i><small>13:30 · Salle 415</small></span></div>
               <div><h2 style="font-size:17px;margin:0 0 4px">Ton agenda sur l'écran d'accueil</h2><p class="brief-note" style="margin:0">Prochains cours et rendez-vous, tâches du jour, pas et focus, mis à jour tout seul. Il passe par l'app gratuite <b>Scriptable</b>.</p></div></div>
               <ol class="wg-steps">
                 <li>Installe <b>Scriptable</b> depuis l'App Store (gratuit).</li>
@@ -1364,7 +1518,7 @@ function taskHTML(t){
     <input type="checkbox" class="check" id="c-${esc(t.id)}" ${t.done?"checked":""} aria-label="Marquer comme faite : ${esc(t.title)}">
     <div><label class="task-title" for="c-${esc(t.id)}"><span class="prio" data-p="${t.prio}" title="Priorité ${["","haute","moyenne","basse"][t.prio]||""}">${"!!!".slice(0,4-(t.prio||2))}</span>${esc(t.title)}</label>
       <div class="task-meta">
-        ${t.carry>0 && !t.done ? `<span class="chip" style="background:var(--dawn-soft);color:var(--dawn)">Reportée depuis ${esc(dayWord(t.firstDue))}</span>` : isLate(t) ? `<span class="chip late">En retard · ${dueLabel(t)}</span>` : `<span>${dueLabel(t)}</span>`}
+        ${t.carry>0 && !t.done ? `<span class="chip late">Reportée depuis ${esc(dayWord(t.firstDue))}</span>` : isLate(t) ? `<span class="chip late">En retard · ${dueLabel(t)}</span>` : `<span>${dueLabel(t)}</span>`}
         <span>· ${durTxt(t.est||30)}</span>
         <span class="chip ${esc(t.src)}">${srcLabel[t.src]||"Aube"}</span>
         ${blocked ? `<span class="chip focus">Créneau réservé</span>` : ""}${taskExtraChips(t)}
@@ -2575,7 +2729,7 @@ function paceHTML(g, v, t){
   const f = goalFrac(g); if (f == null) return "";
   return v >= t*f - 1e-9 ? `<span class="pace ok">Dans les temps</span>` : `<span class="pace late">En retard sur le rythme</span>`;
 }
-const catChip = cat => { const col = CAT_COL[cat] || "var(--accent)"; return `<span class="chip" style="background:color-mix(in srgb,${col} 15%,transparent);color:${col}">${CAT_TXT[cat] || "Perso"}</span>`; };
+const catChip = cat => { const col = CAT_COL[cat] || "var(--accent)"; return `<span class="chip cat" style="--dot:${col}">${CAT_TXT[cat] || "Perso"}</span>`; };
 function goalCard(g){
   const {v, t} = goalValue(g), col = CAT_COL[g.cat] || "var(--accent)", pct = Math.min(100, t ? v/t*100 : 0).toFixed(0), sk = goalStreak(g);
   const daysLeft = g.deadline ? Math.round((fromIso(g.deadline) - TODAY) / 864e5) : null;
@@ -2958,8 +3112,8 @@ function renderIphone(){
   const last = iphLast(), on = !!ls.get("iphOn", false) || !!last;
   box.hidden = false;
   box.innerHTML = on
-    ? `<div><b>📲 Synchro iPhone activée</b><small>${last ? `Dernier envoi : ${esc(last.date === TODAY_ISO ? "aujourd'hui" : shortDate(fromIso(last.date)))} · ${fmtNum(last.steps)} pas` : "En attente du premier envoi du raccourci"}</small></div><button class="btn" type="button" data-iph="open">Réglages</button>`
-    : `<div><b>📲 Synchro automatique avec l'iPhone</b><small>Un raccourci Apple envoie chaque soir tes pas de l'app Santé.</small></div><button class="btn primary" type="button" data-iph="open">Configurer</button>`;
+    ? `<div><b>Synchro iPhone activée</b><small>${last ? `Dernier envoi : ${esc(last.date === TODAY_ISO ? "aujourd'hui" : shortDate(fromIso(last.date)))} · ${fmtNum(last.steps)} pas` : "En attente du premier envoi du raccourci"}</small></div><button class="btn" type="button" data-iph="open">Réglages</button>`
+    : `<div><b>Synchro automatique avec l'iPhone</b><small>Un raccourci Apple envoie chaque soir tes pas de l'app Santé.</small></div><button class="btn primary" type="button" data-iph="open">Configurer</button>`;
   $("#stepsNote").hidden = on;
 }
 function renderIphSheet(){
@@ -3092,6 +3246,7 @@ function msDropFor(id){
 function msAgo(t){ const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "à l'instant" : m < 60 ? `il y a ${m} min` : `il y a ${Math.round(m/60)} h`; }
 function renderMs(){
   if (!ms) return;
+  var _g = document.getElementById("msGrid"); if (_g) _g.hidden = !!(ms.prov && !ms.prov.ms && !ms.accounts.some(a => a.acc === "pro" || a.acc === "perso"));
   ["pro", "perso", "google"].forEach(acc => {
     const z = document.getElementById("msZ" + acc), st = document.getElementById("msSt" + acc); if (!z || !st) return;
     const a = ms.accounts.find(x => x.acc === acc), label = acc === "pro" ? "Microsoft 365" : acc === "google" ? "Google Agenda" : "Outlook.com";
@@ -3319,7 +3474,7 @@ function openPlan(){
   $("#planNote").textContent = !p.items.length
     ? (existing.length ? "Ta journée est déjà planifiée. Tu peux retirer le planning pour recommencer." : "Rien à placer : aucune tâche prévue pour " + (p.late ? "demain" : "aujourd'hui") + ". Profite !")
     : `${nT} tâche${nT > 1 ? "s" : ""}${g ? " et une séance de muscu" : ""} placée${nT + (g ? 1 : 0) > 1 ? "s" : ""} dans tes créneaux libres, ${longDate(d)}. Décoche ce que tu ne veux pas.` + (p.skipped.length ? ` ${p.skipped.length} tâche${p.skipped.length > 1 ? "s n'ont" : " n'a"} pas trouvé de place.` : "");
-  $("#planList").innerHTML = p.items.map((it, i) => `<li class="${it.on ? "" : "skip"}"><input type="checkbox" data-pi="${i}" ${it.on ? "checked" : ""} aria-label="Garder ${esc(it.title)}"><time>${fmtT(it.start)}–${fmtT(it.end)}</time><span>${it.kind === "gym" ? "🏋️ " : ""}${esc(it.title)}${it.kind === "task" ? `<small>${esc(durTxt(it.end - it.start))} · ${["", "priorité haute", "priorité moyenne", "priorité basse"][it.task.prio] || ""}</small>` : `<small>${esc(it.where)}${it.trip ? " · " + it.trip + " min de trajet de chaque côté" : ""}</small>`}</span></li>`).join("")
+  $("#planList").innerHTML = p.items.map((it, i) => `<li class="${it.on ? "" : "skip"}"><input type="checkbox" data-pi="${i}" ${it.on ? "checked" : ""} aria-label="Garder ${esc(it.title)}"><time>${fmtT(it.start)}–${fmtT(it.end)}</time><span>${esc(it.title)}${it.kind === "task" ? `<small>${esc(durTxt(it.end - it.start))} · ${["", "priorité haute", "priorité moyenne", "priorité basse"][it.task.prio] || ""}</small>` : `<small>${esc(it.where)}${it.trip ? " · " + it.trip + " min de trajet de chaque côté" : ""}</small>`}</span></li>`).join("")
     + p.skipped.map(t => `<li class="skip"><input type="checkbox" disabled aria-label="Pas de place"><time>—</time><span>${esc(t.title)}<small>Pas de créneau assez long (${esc(durTxt(t.est || 30))})</small></span></li>`).join("");
   $("#planOk").hidden = !p.items.length;
   $("#planClear").hidden = !existing.length;
@@ -3364,7 +3519,7 @@ function openReview(mon){
   $("#rvHead").textContent = `Bilan du ${m.getDate()} ${MONTHS[m.getMonth()]} au ${e.getDate()} ${MONTHS[e.getMonth()]}`;
   var h = Math.floor(r.evMin / 60), mm = r.evMin % 60;
   var line = r.done.length >= 10 ? "Grosse semaine, bravo." : r.done.length >= 4 ? "Belle semaine." : "Semaine calme côté tâches.";
-  if (r.gym >= r.gymGoal) line += " Objectif muscu atteint 💪"; else if (r.gym) line += ` ${r.gym} séance${r.gym > 1 ? "s" : ""} sur ${r.gymGoal}.`;
+  if (r.gym >= r.gymGoal) line += " Objectif muscu atteint."; else if (r.gym) line += ` ${r.gym} séance${r.gym > 1 ? "s" : ""} sur ${r.gymGoal}.`;
   if (r.slipped.length) line += ` ${r.slipped.length} tâche${r.slipped.length > 1 ? "s ont" : " a"} glissé : à replanifier.`;
   $("#rvBody").innerHTML = `<p class="plan-note">${esc(line)}</p>
     <div class="rv-grid">
@@ -3389,7 +3544,7 @@ function renderReviewSlot(){
   if (!show2 || store.mode === "loading" || store.mode === "demo"){ el.innerHTML = ""; return; }
   var mon = reviewMon(); if (ls.get("reviewSeen", "") === iso(mon)){ el.innerHTML = ""; return; }
   var r = weekReview(mon);
-  el.innerHTML = `<article class="card rv-card"><div><b>📊 Ton bilan de la semaine est prêt</b><p>${r.done.length} tâche${r.done.length > 1 ? "s" : ""} faite${r.done.length > 1 ? "s" : ""}, ${r.gym}/${r.gymGoal} séances, ${r.stepsAvg != null ? fmtNum(r.stepsAvg) + " pas par jour" : "pas non renseignés"}.</p></div><div class="row"><button class="btn primary" type="button" data-review="last">Voir le bilan</button><button class="btn ghost" type="button" data-review="hide">Plus tard</button></div></article>`;
+  el.innerHTML = `<article class="card rv-card"><div><b>Ton bilan de la semaine est prêt</b><p>${r.done.length} tâche${r.done.length > 1 ? "s" : ""} faite${r.done.length > 1 ? "s" : ""}, ${r.gym}/${r.gymGoal} séances, ${r.stepsAvg != null ? fmtNum(r.stepsAvg) + " pas par jour" : "pas non renseignés"}.</p></div><div class="row"><button class="btn primary" type="button" data-review="last">Voir le bilan</button><button class="btn ghost" type="button" data-review="hide">Plus tard</button></div></article>`;
 }
 $("#reviewSheet").addEventListener("click", ev => { if (ev.target.id === "reviewSheet" || ev.target.closest("[data-rclose]")) $("#reviewSheet").hidden = true; });
 
@@ -3408,7 +3563,7 @@ function renderNotif(){
   btn.hidden = false;
   var supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
   if (!supported){ st.textContent = "Notifications indisponibles ici"; hint.textContent = isIOS() && !isStandalone() ? "Sur iPhone, ajoute d'abord Aube à l'écran d'accueil (Partager › Sur l'écran d'accueil), puis active-les depuis l'app." : "Ce navigateur ne gère pas les notifications."; btn.hidden = true; return; }
-  if (notif.here){ st.textContent = "🔔 Activées sur cet appareil"; hint.textContent = notif.subs > 1 ? `Et sur ${notif.subs - 1} autre${notif.subs > 2 ? "s" : ""} appareil${notif.subs > 2 ? "s" : ""}.` : "Active-les aussi sur tes autres appareils si tu veux."; btn.textContent = "Désactiver ici"; btn.className = "btn"; }
+  if (notif.here){ st.textContent = "Activées sur cet appareil"; hint.textContent = notif.subs > 1 ? `Et sur ${notif.subs - 1} autre${notif.subs > 2 ? "s" : ""} appareil${notif.subs > 2 ? "s" : ""}.` : "Active-les aussi sur tes autres appareils si tu veux."; btn.textContent = "Désactiver ici"; btn.className = "btn"; }
   else { st.textContent = notif.subs ? `Activées sur ${notif.subs} autre${notif.subs > 1 ? "s" : ""} appareil${notif.subs > 1 ? "s" : ""}` : "Notifications désactivées"; hint.textContent = Notification.permission === "denied" ? "Bloquées par le navigateur : autorise-les dans ses réglages." : "Active-les sur chaque appareil où tu veux les recevoir."; btn.textContent = "Activer ici"; btn.className = "btn primary"; }
 }
 async function notifInit(){
@@ -3508,7 +3663,7 @@ function focusCard(){
   var week = focusRange(iso(MONDAY0), iso(addDays(MONDAY0, 6)));
   var big = done >= 60 ? `${Math.floor(done / 60)}<small>h</small>${done % 60 ? " " + pad(done % 60) : ""}` : `${done}<small>min</small>`;
   var meta = a ? `En focus depuis <span class="js-ftimer">${fmtElapsed(Date.now() - Date.parse(a.startAt))}</span>`
-    : done >= goal ? `Objectif atteint · ${durTxt(goal)} 🎯` : `Focus aujourd'hui · objectif ${durTxt(goal)}`;
+    : done >= goal ? `Objectif atteint · ${durTxt(goal)}` : `Focus aujourd'hui · objectif ${durTxt(goal)}`;
   return `<div class="card fstat${a ? " on" : ""}">
     <div class="ftop"><span class="ic" style="width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--dawn)"><svg style="width:18px;height:18px"><use href="#i-bolt"/></svg></span><b>${big}</b></div>
     ${a && a.task ? `<div class="ftask">Sur : ${esc(a.task)}</div>` : ""}
@@ -3620,7 +3775,7 @@ function renderStats(){
   // muscu (toujours par semaine)
   var gw = weeks.map(mon => { var ws = weekStats(mon); return {v:ws.count, tip:`Semaine du ${stWeekLabel(mon)} : ${ws.count} séance${ws.count > 1 ? "s" : ""}${ws.minutes ? " · " + stFmtH(ws.minutes) : ""}`}; });
   var gtot = gw.reduce((s, b) => s + b.v, 0), gok = gw.filter(b => b.v >= gGoal).length;
-  cards.push({t:"Muscu", c:"var(--ring1)", kpi:`${gtot}<small>séance${gtot > 1 ? "s" : ""} · ${gok}/${stRange} sem. à l'objectif</small>`, plot:stPlot(gw, gGoal, "var(--ring1)", v => v + " / sem.", ["sem. du " + stWeekLabel(weeks[0]), "cette semaine"]), leg:"semaine"});
+  cards.push({t:"Muscu", c:"var(--ring1)", kpi:`${gtot}<small>séance${gtot > 1 ? "s" : ""} · ${gok}/${stRange} sem. à l'objectif</small>`, plot:stPlot(gw, gGoal, "var(--accent)", v => v + " / sem.", ["sem. du " + stWeekLabel(weeks[0]), "cette semaine"]), leg:"semaine"});
   box.innerHTML = cards.map(c => `<article class="card st-card"><h3><i style="background:${c.c}"></i>${c.t}</h3><div class="st-kpi">${c.kpi}</div>${c.plot}<div class="st-legend" style="--c:${c.c}"><span><i></i>objectif atteint</span><span><i class="lo"></i>en dessous</span><span>· 1 barre = 1 ${c.leg}</span></div></article>`).join("");
 }
 (function(){
