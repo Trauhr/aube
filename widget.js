@@ -100,7 +100,8 @@ function statLine(stack, kind, size) {
   const row = stack.addStack();
   row.centerAlignContent();
   if (kind === "steps") {
-    const st = data.steps || {};
+    const st0 = data.steps || {}, stDay = st0.d || (data.days && data.days[0] && data.days[0].d);
+    const st = stDay === todayIso ? st0 : { v: 0, g: st0.g };
     const im = row.addImage(ring(st.g ? (st.v || 0) / st.g : 0, size + 1));
     im.imageSize = new Size(size + 1, size + 1);
     row.addSpacer(6);
@@ -153,7 +154,7 @@ function eventRow(stack, e, o) {
 const w = new ListWidget();
 w.backgroundColor = BG;
 w.url = SITE;
-w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
+w.refreshAfterDate = new Date(Date.now() + 5 * 60000);
 
 function dateBlock(stack, big) {
   const v = stack.addStack();
