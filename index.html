@@ -3127,6 +3127,7 @@ function renderIphone(){
     : `<div><b>Synchro automatique avec l'iPhone</b><small>Un raccourci Apple envoie chaque soir tes pas de l'app Santé.</small></div><button class="btn primary" type="button" data-iph="open">Configurer</button>`;
   $("#stepsNote").hidden = on;
   iphNudge(on, last);
+  if (on) iphRelink();
 }
 function renderIphSheet(){
   const k = ls.get("iphKey", "");
@@ -4184,6 +4185,14 @@ document.addEventListener("keydown", ev => {
 /* ---------- Pas : envoi en un toucher depuis Aube ---------- */
 function iphIOS(){ return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
 function iphRunUrl(){ return "shortcuts://run-shortcut?name=" + encodeURIComponent(ls.get("iphName", "Pas Aube")); }
+// garde le serveur à jour avec la session de cette appareil (une fois par jour) : évite « Connexion expirée »
+function iphRelink(){
+  try {
+    if (!currentUser || store.mode !== "db" || !(ls.get("iphOn", false) || ls.get("iphKey", ""))) return;
+    if (ls.get("iphRelink", "") === TODAY_ISO) return;
+    iphCall("/relink", {rt:currentUser.refreshToken, apiKey:CFG.firebase.apiKey}).then(() => ls.set("iphRelink", TODAY_ISO)).catch(() => {});
+  } catch(e){}
+}
 function iphStale(last){ return !last || last.date !== TODAY_ISO; }
 function iphNudge(on, last){
   var el = document.getElementById("iphNudge"); if (!el) return;
