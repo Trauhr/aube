@@ -625,6 +625,9 @@ body:has(.evs-back:not([hidden])) .assist,body:has(.evs-back:not([hidden])) .tab
 .addform{grid-template-columns:minmax(0,1fr) 140px 125px 140px 100px auto}
 @media (max-width:1100px){ .addform{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)} }
 @media (max-width:520px){ .addform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .addform > button.btn{grid-column:1/-1;justify-content:center} }
+.goal-acts{display:flex;gap:2px;align-items:center}
+.goal-form-h{font-size:15px}
+@media (max-width:900px){ .goal-form #oHead + .field{grid-column:1/-1} }
 .place-form.editing{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .pf-btns{display:flex;gap:8px}
 #placeList li.editing{background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -1120,6 +1123,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter
             <button class="btn primary" type="button" id="goalNew"><svg><use href="#i-plus"/></svg>Nouvel objectif</button>
           </div>
           <form class="card goal-form" id="goalForm" data-kind="count" hidden autocomplete="off">
+            <div class="goal-form-h wide" id="oHead" hidden><b>Modifier l'objectif</b></div>
             <div class="field"><label for="oTitle">Objectif</label><input id="oTitle" maxlength="80" required placeholder="Ex. Prospecter de nouveaux clients"></div>
             <div class="field"><label for="oCat">Catégorie</label><select id="oCat"><option value="travail">Travail</option><option value="sante">Santé</option><option value="perso">Perso</option><option value="apprentissage">Apprentissage</option></select></div>
             <div class="field"><label for="oKind">Type</label><select id="oKind"><option value="count">Compteur</option><option value="list">Étapes à cocher</option></select></div>
@@ -2746,7 +2750,7 @@ const catChip = cat => { const col = CAT_COL[cat] || "var(--accent)"; return `<s
 function goalCard(g){
   const {v, t} = goalValue(g), col = CAT_COL[g.cat] || "var(--accent)", pct = Math.min(100, t ? v/t*100 : 0).toFixed(0), sk = goalStreak(g);
   const daysLeft = g.deadline ? Math.round((fromIso(g.deadline) - TODAY) / 864e5) : null;
-  const head = `<div class="goal-top"><div class="mini-ring">${ringOne(t ? v/t : 0, col, 11)}</div><div style="min-width:0"><h3>${esc(g.title)}</h3><div class="meta">${catChip(g.cat)}<span>${g.kind === "list" ? "Étapes" : PERIOD_LABEL[g.period] || ""}${g.deadline ? ` · échéance ${esc(shortDate(fromIso(g.deadline)))}` : ""}${sk >= 2 ? ` · ${sk} ${g.period === "jour" ? "jours" : "semaines"} d'affilée` : ""}</span></div></div><button class="icon-btn del" type="button" data-act="gdel" aria-label="Supprimer l'objectif ${esc(g.title)}"><svg><use href="#i-trash"/></svg></button></div>`;
+  const head = `<div class="goal-top"><div class="mini-ring">${ringOne(t ? v/t : 0, col, 11)}</div><div style="min-width:0"><h3>${esc(g.title)}</h3><div class="meta">${catChip(g.cat)}<span>${g.kind === "list" ? "Étapes" : PERIOD_LABEL[g.period] || ""}${g.deadline ? ` · échéance ${esc(shortDate(fromIso(g.deadline)))}` : ""}${sk >= 2 ? ` · ${sk} ${g.period === "jour" ? "jours" : "semaines"} d'affilée` : ""}</span></div></div><div class="goal-acts"><button class="icon-btn" type="button" data-act="gedit" aria-label="Modifier l'objectif ${esc(g.title)}" title="Modifier"><svg><use href="#i-edit"/></svg></button><button class="icon-btn del" type="button" data-act="gdel" aria-label="Supprimer l'objectif ${esc(g.title)}" title="Supprimer"><svg><use href="#i-trash"/></svg></button></div></div>`;
   if (g.kind === "list"){
     const items = g.items || [];
     return `<article class="card goal" data-goal="${esc(g.id)}">${head}<div class="goal-row"><div class="goal-val">${v}<small> / ${t} étapes</small></div>${paceHTML(g, v, t)}</div><div class="pbar" style="--c:${col}"><i style="width:${pct}%"></i></div><ul class="glist">${items.map((it,i) => `<li class="${it.done ? "done" : ""}"><input type="checkbox" class="check gitem" id="gi-${esc(g.id)}-${i}" data-i="${i}" ${it.done ? "checked" : ""}><label for="gi-${esc(g.id)}-${i}">${esc(it.t)}</label></li>`).join("")}</ul><form class="gitem-form" data-gid="${esc(g.id)}" autocomplete="off"><input maxlength="120" placeholder="Ajouter une étape" aria-label="Nouvelle étape"><button class="btn" type="submit">Ajouter</button></form>${daysLeft != null ? `<div class="goal-foot">${daysLeft >= 0 ? `J-${daysLeft}` : `Échéance dépassée de ${-daysLeft} j`}</div>` : ""}</article>`;
@@ -2803,27 +2807,47 @@ document.addEventListener("submit", async ev => {
   try { await put("goals", {...g, items:[...(g.items || []), {t:t.slice(0,120), done:false}]}); } catch(e){ dbErr(e); }
 });
 function fillGoalForm(sg){
-  const f = $("#goalForm"); f.hidden = false;
+  const f = $("#goalForm"); if (goalEditId){ f.reset(); goalFormMode(null); } f.hidden = false;
   $("#oTitle").value = sg.title; $("#oCat").value = sg.cat; $("#oKind").value = sg.kind; f.dataset.kind = sg.kind;
   if (sg.kind === "list") $("#oItems").value = sg.items.join("\n");
   else { $("#oTarget").value = sg.target; $("#oUnit").value = sg.unit; $("#oPeriod").value = sg.period; $("#oStep").value = sg.step; }
   f.scrollIntoView({behavior:"smooth", block:"center"}); $("#oTitle").focus({preventScroll:true});
 }
-$("#goalNew").addEventListener("click", () => { const f = $("#goalForm"); f.hidden = !f.hidden; if (!f.hidden) $("#oTitle").focus(); });
-$("#oCancel").addEventListener("click", () => { $("#goalForm").hidden = true; });
+let goalEditId = null;
+function goalFormMode(id){
+  goalEditId = id || null;
+  $("#oHead").hidden = !goalEditId; $("#oKind").disabled = !!goalEditId;
+  $("#oSubmit").textContent = goalEditId ? "Enregistrer" : "Créer l'objectif";
+}
+function goalFormClose(){ const f = $("#goalForm"); f.reset(); f.dataset.kind = "count"; f.hidden = true; goalFormMode(null); }
+function goalEditStart(id){
+  const g = store.goals.find(x => x.id === id); if (!g) return;
+  const f = $("#goalForm"); f.reset(); goalFormMode(id); f.hidden = false;
+  $("#oTitle").value = g.title || ""; $("#oCat").value = g.cat || "perso"; $("#oKind").value = g.kind === "list" ? "list" : "count"; f.dataset.kind = $("#oKind").value;
+  $("#oDeadline").value = g.deadline || "";
+  if (g.kind === "list") $("#oItems").value = (g.items || []).map(x => x.t).join("\n");
+  else { $("#oTarget").value = g.target || 1; $("#oUnit").value = g.unit || ""; $("#oPeriod").value = g.period || "semaine"; $("#oStep").value = g.step || 1; }
+  f.scrollIntoView({behavior:"smooth", block:"center"}); $("#oTitle").focus({preventScroll:true});
+}
+$("#goalNew").addEventListener("click", () => { const f = $("#goalForm"); if (goalEditId){ goalFormClose(); f.hidden = false; } else f.hidden = !f.hidden; if (!f.hidden) $("#oTitle").focus(); });
+$("#oCancel").addEventListener("click", goalFormClose);
 $("#oKind").addEventListener("change", e => { $("#goalForm").dataset.kind = e.target.value; });
 $("#goalForm").addEventListener("submit", async ev => {
   ev.preventDefault();
   const kind = $("#oKind").value, title = cleanTxt($("#oTitle").value, 80); if (!title) return;
-  const g = {id:newId("o"), title, cat:$("#oCat").value, kind, deadline:validDate($("#oDeadline").value) || "", createdAt:new Date().toISOString(), archived:false};
-  if (kind === "list"){
-    g.items = $("#oItems").value.split(/\r?\n/).map(l => l.replace(/^\s*([-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean).slice(0, 30).map(t => ({t:t.slice(0,120), done:false}));
+  const old = goalEditId && store.goals.find(x => x.id === goalEditId);
+  const g = old ? {...old, title, cat:$("#oCat").value, deadline:validDate($("#oDeadline").value) || ""} : {id:newId("o"), title, cat:$("#oCat").value, kind, deadline:validDate($("#oDeadline").value) || "", createdAt:new Date().toISOString(), archived:false};
+  if (old && g.kind !== "list"){
+    Object.assign(g, {target:clamp(+$("#oTarget").value || 1, 1, 1e9), unit:cleanTxt($("#oUnit").value, 20), period:$("#oPeriod").value, step:clamp(+$("#oStep").value || 1, 1, 1e9)});
+  } else if (g.kind === "list"){
+    const was = {}; (old && old.items || []).forEach(it => { if (it.done) was[it.t] = true; });
+    g.items = $("#oItems").value.split(/\r?\n/).map(l => l.replace(/^\s*([-*•]|\d+[.)])\s*/, "").trim()).filter(Boolean).slice(0, 30).map(t => ({t:t.slice(0,120), done:!!was[t.slice(0,120)]}));
     if (!g.items.length){ toast("Ajoute au moins une étape."); return; }
   } else {
     Object.assign(g, {target:clamp(+$("#oTarget").value || 1, 1, 1e9), unit:cleanTxt($("#oUnit").value, 20), period:$("#oPeriod").value, step:clamp(+$("#oStep").value || 1, 1, 1e9), log:{}});
   }
   $("#oSubmit").disabled = true;
-  try { await put("goals", g); $("#goalForm").reset(); $("#goalForm").dataset.kind = "count"; $("#goalForm").hidden = true; toast("Objectif créé"); }
+  try { await put("goals", g); const ed = !!old; goalFormClose(); toast(ed ? "Objectif modifié" : "Objectif créé"); }
   catch(e){ dbErr(e); } finally { $("#oSubmit").disabled = false; }
 });
 
@@ -2843,6 +2867,7 @@ document.addEventListener("click", async ev => {
   const A = act.dataset.act;
   if (A === "subnew" || A === "subdel"){ subAction(act, A); return; }
   if (A === "gplus" || A === "gminus"){ goalBump(act.closest("[data-goal]").dataset.goal, A === "gplus" ? 1 : -1); return; }
+  if (A === "gedit"){ goalEditStart(act.closest("[data-goal]").dataset.goal); return; }
   if (A === "gdel"){
     if (!act.classList.contains("gdel-confirm")){ act.classList.add("gdel-confirm"); act.textContent = "Supprimer ?"; setTimeout(() => { if (act.isConnected){ act.classList.remove("gdel-confirm"); act.innerHTML = '<svg><use href="#i-trash"/></svg>'; } }, 3000); return; }
     try { await drop("goals", act.closest("[data-goal]").dataset.goal); toast("Objectif supprimé"); } catch(e){ dbErr(e); } return;
