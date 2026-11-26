@@ -4036,10 +4036,11 @@ function wgSnap(){
   }
   var todo = sortTasks(store.tasks.filter(isToday)).filter(t => !t.done);
   return {v:1, days, tasks:{n:todo.length, top:todo.slice(0, 3).map(t => String(t.title).slice(0, 50))},
-    steps:{v:stepsOn(TODAY_ISO) || 0, g:stepGoal()}, focus:{v:typeof focusMinOn === "function" ? focusMinOn(TODAY_ISO) : 0, g:typeof focusGoalMin === "function" ? focusGoalMin() : 0}};
+    steps:{v:stepsOn(TODAY_ISO) || 0, g:stepGoal(), d:TODAY_ISO}, focus:{v:typeof focusMinOn === "function" ? focusMinOn(TODAY_ISO) : 0, g:typeof focusGoalMin === "function" ? focusGoalMin() : 0}};
 }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") try { wgPushSoon(); } catch(e){} });
 function wgPushSoon(){
-  if (!ls.get("wgOn", false) || !(typeof currentUser !== "undefined" && currentUser) || store.mode !== "db") return;
+  if (!(typeof currentUser !== "undefined" && currentUser) || store.mode !== "db") return;
   clearTimeout(wgTimer);
   wgTimer = setTimeout(async () => {
     var snap = wgSnap(), j = JSON.stringify(snap);
