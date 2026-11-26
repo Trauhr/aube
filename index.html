@@ -622,6 +622,9 @@ body:has(.evs-back:not([hidden])) .assist,body:has(.evs-back:not([hidden])) .tab
 .iph-nudge{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 16px;border-radius:14px;background:var(--card);font-size:14.5px}
 .iph-nudge span{color:var(--muted)}
 .iph-nudge b{color:var(--ink);font-weight:600}
+.addform{grid-template-columns:minmax(0,1fr) 140px 125px 140px 100px auto}
+@media (max-width:1100px){ .addform{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)} }
+@media (max-width:520px){ .addform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)} .addform > button.btn{grid-column:1/-1;justify-content:center} }
 .place-form.editing{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .pf-btns{display:flex;gap:8px}
 #placeList li.editing{background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -1069,7 +1072,6 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter
             <div class="field"><label for="fTitle">Nouvelle tâche</label><input id="fTitle" required maxlength="140" placeholder="Ex. Relancer le devis Novalis"></div>
             <div class="field"><label for="fDue">Échéance</label><input id="fDue" type="date"></div>
             <div class="field"><label for="fPrio">Priorité</label><select id="fPrio"><option value="1">Haute</option><option value="2" selected>Moyenne</option><option value="3">Basse</option></select></div>
-            <div class="field"><label for="fSrc">Compte</label><select id="fSrc"><option value="pro">Outlook pro</option><option value="perso">Outlook perso</option><option value="aube">Aube</option></select></div>
             <div class="field"><label for="fRec">Répéter</label><select id="fRec"><option value="">Jamais</option><option value="daily">Chaque jour</option><option value="weekdays">Jours ouvrés</option><option value="weekly">Chaque semaine</option><option value="monthly">Chaque mois</option></select></div>
             <div class="field"><label for="fEst">Durée</label><select id="fEst"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">1 h</option><option value="90">1 h 30</option><option value="120">2 h</option></select></div>
             <button class="btn primary" type="submit" id="fSubmit">Ajouter</button>
@@ -2868,7 +2870,7 @@ document.addEventListener("change", async ev => {
 $("#addForm").addEventListener("submit", async ev => {
   ev.preventDefault();
   const title = $("#fTitle").value.trim(); if (!title) return;
-  const t = {id:newId("t"), title, due:$("#fDue").value || "", prio:+$("#fPrio").value, src:$("#fSrc").value, est:+$("#fEst").value, done:false, createdAt:new Date().toISOString()};
+  const t = {id:newId("t"), title, due:$("#fDue").value || "", prio:+$("#fPrio").value, src:"aube", est:+$("#fEst").value, done:false, createdAt:new Date().toISOString()};
   const rec = $("#fRec").value; if (rec){ if (!t.due) t.due = TODAY_ISO; t.rec = rec; t.recBase = t.due; if (rec === "monthly") t.recDay = fromIso(t.due).getDate(); $("#fRec").value = ""; }
   $("#fSubmit").disabled = true;
   try { await saveTask(t); $("#fTitle").value = ""; toast("Tâche ajoutée"); } catch(e){ dbErr(e); }
