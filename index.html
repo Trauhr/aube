@@ -628,6 +628,15 @@ body:has(.evs-back:not([hidden])) .assist,body:has(.evs-back:not([hidden])) .tab
 .goal-acts{display:flex;gap:2px;align-items:center}
 .goal-form-h{font-size:15px}
 @media (max-width:900px){ .goal-form #oHead + .field{grid-column:1/-1} }
+.chip.rec{display:inline-flex;align-items:center;gap:4px}
+.chip.rec svg{width:11px;height:11px}
+.btn.sm{padding:5px 10px;font-size:13px;margin-left:8px}
+.btn.sm svg{width:14px;height:14px}
+.evs footer{flex-wrap:wrap}
+.page-head .btn.primary[data-evnew]{display:inline-flex}
+.evs footer .btn{white-space:nowrap}
+.evs footer:has(#evsDelOne:not([hidden])) .sp{flex-basis:100%;height:0}
+.evs footer:has(#evsDelOne:not([hidden])) .btn[data-evs="close"]{margin-left:auto}
 .place-form.editing{background:color-mix(in srgb,var(--accent) 6%,transparent)}
 .pf-btns{display:flex;gap:8px}
 #placeList li.editing{background:color-mix(in srgb,var(--accent) 8%,transparent)}
@@ -1054,7 +1063,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter
                 <div class="card-b"><ul class="dep" id="departures"></ul></div>
               </article>
               <article class="card">
-                <div class="card-h"><h2>Agenda</h2><span class="legend"><span><i style="background:var(--pro)"></i>Pro</span><span><i style="background:var(--perso)"></i>Perso</span></span></div>
+                <div class="card-h"><h2>Agenda</h2><span class="legend"><span><i style="background:var(--pro)"></i>Pro</span><span><i style="background:var(--perso)"></i>Perso</span></span><button class="btn ghost sm" type="button" data-evnew="today" aria-label="Nouveau rendez-vous"><svg><use href="#i-plus"/></svg>Ajouter</button></div>
                 <div class="card-b"><ul class="tl" id="timeline"></ul></div>
               </article>
               <article class="card">
@@ -1108,6 +1117,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter
               <button type="button" id="wkToday" title="Revenir à la semaine en cours">Cette semaine</button>
               <button type="button" id="wkNext" aria-label="Semaine suivante"><svg style="width:16px;height:16px;display:block"><use href="#i-right"/></svg></button>
             </div>
+            <button class="btn primary" type="button" data-evnew="week"><svg><use href="#i-plus"/></svg>Rendez-vous</button>
             <button class="btn" type="button" data-review="week"><svg><use href="#i-chart"/></svg>Bilan</button>
           </div>
           <div class="legend"><span><i style="background:var(--pro)"></i>Microsoft 365 (pro)</span><span><i style="background:var(--perso)"></i>Outlook.com (perso)</span><span><i style="background:var(--focus)"></i>Focus</span><span><i style="background:var(--violet)"></i>Ajouté par l'assistant</span></div>
@@ -1359,6 +1369,11 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter
         <div class="field"><label for="evsStart">Début</label><input id="evsStart" type="time" required></div>
         <div class="field"><label for="evsEnd">Fin</label><input id="evsEnd" type="time" required></div>
       </div>
+      <div class="evs-row evs-rec">
+        <div class="field"><label for="evsRec">Répéter</label><select id="evsRec"><option value="">Jamais</option><option value="daily">Chaque jour</option><option value="weekdays">Du lundi au vendredi</option><option value="weekly">Chaque semaine</option><option value="biweekly">Toutes les 2 semaines</option><option value="monthly">Chaque mois</option></select></div>
+        <div class="field" id="evsUntilF" hidden><label for="evsUntil">Jusqu'au (facultatif)</label><input id="evsUntil" type="date"></div>
+        <div class="field" id="evsAccF"><label for="evsAcc">Agenda</label><select id="evsAcc"><option value="pro">Pro</option><option value="perso">Perso</option></select></div>
+      </div>
       <div class="field"><label for="evsWhere">Lieu</label><input id="evsWhere" maxlength="120" placeholder="Adresse, ville ou nom du lieu"></div>
       <div class="evs-sec">Temps de trajet</div>
       <div class="seg glass" id="evsModes" role="group" aria-label="Mode de déplacement"></div>
@@ -1371,7 +1386,7 @@ body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter
         <a class="btn ghost" id="evsMap" target="_blank" rel="noopener" style="align-self:flex-start">Voir l'itinéraire dans Plans</a>
       </div>
     </div>
-    <footer><button type="button" class="btn ghost danger" id="evsDel">Supprimer</button><span class="sp"></span><button type="button" class="btn" data-evs="close">Annuler</button><button type="submit" class="btn primary" id="evsSave">Enregistrer</button></footer>
+    <footer><button type="button" class="btn ghost danger" id="evsDel">Supprimer</button><button type="button" class="btn ghost danger" id="evsDelOne" hidden></button><span class="sp"></span><button type="button" class="btn" data-evs="close">Annuler</button><button type="submit" class="btn primary" id="evsSave">Enregistrer</button></footer>
   </form>
 </div>
 
@@ -1481,12 +1496,24 @@ const WEEK_TPL = [
 let blocks = ls.get("blocks", []).filter(b => b.date >= iso(addDays(MONDAY0,-7)));
 const store = { mode:"loading", tasks:[], events:[], places:[], sessions:[], steps:[], goals:[], cols:{} };
 
+const REC_TXT = {daily:"Chaque jour", weekdays:"Du lundi au vendredi", weekly:"Chaque semaine", biweekly:"Toutes les 2 semaines", monthly:"Chaque mois"};
+const REC_SHORT = {daily:"Chaque jour", weekdays:"Jours ouvrés", weekly:"Chaque semaine", biweekly:"1 sem. sur 2", monthly:"Chaque mois"};
+function evOccurs(e, d){
+  if (!e.rec) return e.date === d;
+  if (!e.date || d < e.date || (e.until && d > e.until) || (e.skip && e.skip.includes(d))) return false;
+  const a = fromIso(e.date), b = fromIso(d), wd = b.getDay();
+  if (e.rec === "daily") return true;
+  if (e.rec === "weekdays") return wd >= 1 && wd <= 5;
+  if (e.rec === "weekly" || e.rec === "biweekly"){ if (wd !== a.getDay()) return false; return e.rec === "weekly" || Math.round((b - a) / 864e5 / 7) % 2 === 0; }
+  if (e.rec === "monthly"){ const last = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate(); return b.getDate() === Math.min(a.getDate(), last); }
+  return e.date === d;
+}
 function eventsFor(date){
   const idx = (date.getDay()+6)%7, d = iso(date);
   const evs = (store.mode === "demo" ? WEEK_TPL[idx] : []).map((e,i) => ({id:d+"-"+i, title:e[0], start:toMin(e[1]), end:toMin(e[2]), acc:e[3], where:e[4], place:e[5]||null}));
   blocks.filter(b => b.date === d).forEach(b => evs.push({id:b.id, title:b.title, start:b.start, end:b.end, acc:"focus", where:"Créneau de focus"}));
   if (typeof focusEvents === "function") focusEvents(d).forEach(x => evs.push(x));
-  store.events.filter(e => e.date === d).forEach(e => evs.push({id:e.id, title:e.title, start:e.start, end:e.end, acc:e.acc === "perso" ? "perso" : e.acc === "focus" ? "focus" : "pro", where:e.where || "", user:true, tbc:!!e.tbc, src:e.src||"assistant", place:e.place||null, travel:e.travel||null}));
+  store.events.filter(e => evOccurs(e, d)).forEach(e => evs.push({id:e.id, rec:e.rec || "", occ:d, title:e.title, start:e.start, end:e.end, acc:e.acc === "perso" ? "perso" : e.acc === "focus" ? "focus" : "pro", where:e.where || "", user:true, tbc:!!e.tbc, src:e.src||"assistant", place:e.place||null, travel:e.travel||null}));
   msEventsOn(d).forEach(e => evs.push(e));
   if (typeof feedEventsOn === "function") feedEventsOn(d).forEach(e => evs.push(e));
   return evs.sort((a,b) => a.start-b.start);
@@ -1583,7 +1610,7 @@ function renderTimeline(el, evs, isTodayList){
   evs.forEach(e => {
     if (!nowPlaced && e.start > n){ html += nowRow; nowPlaced = true; }
     const past = isTodayList && e.end <= n;
-    html += `<li${e.user?` data-eid="${esc(e.id)}"`:""}><span class="t">${fmtT(e.start)}</span><div class="ev ${e.acc}${past?" past":""}"><strong>${esc(e.title)}${e.user?`<span class="chip ai">${e.src==="ics"?"Importé":"Assistant"}</span>`:""}${e.tbc?`<span class="chip late">Heure à confirmer</span>`:""}</strong><small>${fmtT(e.start)}–${fmtT(e.end)}</small>${e.where?`<small> · ${esc(e.where)}</small>`:""}${(()=>{ const t = tripOf(e); if (t && t.out && t.minOut) return `<small> · trajet ${t.minOut} min ${MODES[t.mode]||""}</small>`; const pl = placeFor(e); return pl && pl.minutes ? `<small> · trajet ${pl.minutes} min</small>` : ""; })()}</div>${e.user?`<button class="icon-btn del" type="button" data-act="delev" aria-label="Supprimer ${esc(e.title)}"><svg><use href="#i-trash"/></svg></button>`:"<span></span>"}</li>`;
+    html += `<li${e.user?` data-eid="${esc(e.id)}" data-occ="${e.occ || ""}"`:""}><span class="t">${fmtT(e.start)}</span><div class="ev ${e.acc}${past?" past":""}"><strong>${esc(e.title)}${e.user && e.src !== "manual"?`<span class="chip ai">${e.src==="ics"?"Importé":"Assistant"}</span>`:""}${e.rec?`<span class="chip rec"><svg><use href="#i-sync"/></svg>${REC_SHORT[e.rec] || "Répété"}</span>`:""}${e.tbc?`<span class="chip late">Heure à confirmer</span>`:""}</strong><small>${fmtT(e.start)}–${fmtT(e.end)}</small>${e.where?`<small> · ${esc(e.where)}</small>`:""}${(()=>{ const t = tripOf(e); if (t && t.out && t.minOut) return `<small> · trajet ${t.minOut} min ${MODES[t.mode]||""}</small>`; const pl = placeFor(e); return pl && pl.minutes ? `<small> · trajet ${pl.minutes} min</small>` : ""; })()}</div>${e.user?`<button class="icon-btn del" type="button" data-act="delev" aria-label="Supprimer ${esc(e.title)}"><svg><use href="#i-trash"/></svg></button>`:"<span></span>"}</li>`;
   });
   if (!evs.length){ el.innerHTML = `<li class="empty" style="display:block">${isTodayList ? "Rien de prévu. Importe ton agenda (Comptes) ou dicte un rendez-vous à l’assistant." : "Aucun événement."}</li>`; return; }
   if (!nowPlaced) html += nowRow;
@@ -1658,7 +1685,7 @@ function renderWeek(){
       }
       const s = clamp(e.start, H0*60, H1*60), en = clamp(e.end, H0*60, H1*60); if (en <= s) return;
       const top = (s/60-H0)*HH, h = Math.max(22,(en-s)/60*HH-2);
-      body += `<div class="wk-ev ${e.acc}${h<40?" short":""}${e.user?" user":""}${e.id===flashId?" flash":""}"${e.user?` data-eid="${esc(e.id)}" role="button" tabindex="0"`:""} style="${pos}top:${top}px;height:${h}px" title="${esc(e.title)} · ${fmtT(e.start)}–${fmtT(e.end)}${e.where?" · "+esc(e.where):""}${e.user?" · touche pour modifier":""}"><b>${esc(e.title)}</b><small>${fmtT(e.start)}–${fmtT(e.end)}${e.tbc?" · à confirmer":""}</small>${e.where?`<small class="wk-where"><svg class="ti" aria-hidden="true"><use href="#i-pin"/></svg>${esc(isVisio(e.where)||/^https?:/i.test(e.where)?"Visio":e.where.split(",")[0])}</small>`:""}</div>`;
+      body += `<div class="wk-ev ${e.acc}${h<40?" short":""}${e.user?" user":""}${e.id===flashId?" flash":""}"${e.user?` data-eid="${esc(e.id)}" data-occ="${e.occ || ""}" role="button" tabindex="0"`:""} style="${pos}top:${top}px;height:${h}px" title="${esc(e.title)} · ${fmtT(e.start)}–${fmtT(e.end)}${e.where?" · "+esc(e.where):""}${e.user?" · touche pour modifier":""}"><b>${esc(e.title)}</b><small>${fmtT(e.start)}–${fmtT(e.end)}${e.tbc?" · à confirmer":""}</small>${e.where?`<small class="wk-where"><svg class="ti" aria-hidden="true"><use href="#i-pin"/></svg>${esc(isVisio(e.where)||/^https?:/i.test(e.where)?"Visio":e.where.split(",")[0])}</small>`:""}</div>`;
     });
     if (td){ const n = nowMin(); if (n/60 > H0 && n/60 < H1) body += `<div class="wk-now" style="top:${(n/60-H0)*HH}px"></div>`; }
     body += `</div>`;
@@ -1814,7 +1841,7 @@ function renderChat(){
 
 function buildPrompt(text){
   const days = []; for (let i=0;i<15;i++){ const d = addDays(TODAY,i); days.push(`${DAYS[d.getDay()]} ${iso(d)}${i===0?" (aujourd'hui)":i===1?" (demain)":""}`); }
-  const agenda = []; for (let i=0;i<10;i++){ const d = addDays(TODAY,i); eventsFor(d).forEach(e => agenda.push(`${iso(d)} ${fmtT(e.start)}-${fmtT(e.end)} | ${e.title}${e.where?" ("+e.where+")":""} | ${e.user ? "id="+e.id+" (ajouté dans Aube, modifiable)" : e.acc==="focus" ? "créneau de focus" : "Outlook, lecture seule"}`)); }
+  const agenda = []; for (let i=0;i<10;i++){ const d = addDays(TODAY,i); eventsFor(d).forEach(e => agenda.push(`${iso(d)} ${fmtT(e.start)}-${fmtT(e.end)} | ${e.title}${e.where?" ("+e.where+")":""} | ${e.user ? "id="+e.id+(e.rec ? ", répété : " + (REC_TXT[e.rec] || "").toLowerCase() : "")+" (ajouté dans Aube, modifiable)" : e.acc==="focus" ? "créneau de focus" : "Outlook, lecture seule"}`)); }
   store.events.filter(e => e.date > iso(addDays(TODAY,9))).forEach(e => agenda.push(`${e.date} ${fmtT(e.start)}-${fmtT(e.end)} | ${e.title} | id=${e.id} (ajouté dans Aube, modifiable)`));
   const tasks = store.tasks.filter(t=>!t.done).slice(0,25).map(t => `- ${t.title} (échéance : ${t.due||"aucune"})`);
   const hist = chat.slice(0,-2).slice(-6).map(m => `${m.role === "user" ? "Utilisateur" : "Assistant"} : ${m.text}`);
@@ -1844,8 +1871,8 @@ ${hist.length ? "Échanges précédents :\n" + hist.join("\n") + "\n\n" : ""}Nou
 Réponds UNIQUEMENT avec un objet JSON valide, sans texte autour, de cette forme :
 {"reply":"…","actions":[…]}
 Types d'actions possibles :
-- {"type":"add_event","title":"…","date":"AAAA-MM-JJ","start":"HH:MM" ou null,"end":"HH:MM" ou null,"duration_min":60,"part_of_day":"matin"|"midi"|"apres-midi"|"soir"|null,"where":"…","account":"pro"|"perso","place":"work"|"gym"|null}
-- {"type":"update_event","id":"…","title":"…","date":"AAAA-MM-JJ","start":"HH:MM","end":"HH:MM","where":"…"} (ne mets que les champs qui changent)
+- {"type":"add_event","title":"…","date":"AAAA-MM-JJ","start":"HH:MM" ou null,"end":"HH:MM" ou null,"duration_min":60,"part_of_day":"matin"|"midi"|"apres-midi"|"soir"|null,"where":"…","account":"pro"|"perso","place":"work"|"gym"|null,"repeat":"daily"|"weekdays"|"weekly"|"biweekly"|"monthly"|null,"until":"AAAA-MM-JJ"|null}
+- {"type":"update_event","id":"…","title":"…","date":"AAAA-MM-JJ","start":"HH:MM","end":"HH:MM","where":"…","repeat":"weekly"|…|"none","until":"AAAA-MM-JJ"} (ne mets que les champs qui changent)
 - {"type":"delete_event","id":"…"}
 - {"type":"add_task","title":"…","due":"AAAA-MM-JJ" ou null,"prio":1|2|3,"account":"pro"|"perso"|"aube","est":30}
 - {"type":"log_workout","date":"AAAA-MM-JJ","minutes":60,"focus":"Full body"|"Pecs / triceps"|"Dos / biceps"|"Jambes"|"Épaules"|"Bras"|"Cardio"}
@@ -1855,6 +1882,7 @@ Types d'actions possibles :
 
 Règles :
 - Un rendez-vous, une réunion, un appel, un repas, une sortie à un moment donné = add_event. Un jour de semaine seul (« mardi ») désigne le prochain jour de ce nom après aujourd'hui, d'après la table ci-dessus.
+- Rendez-vous qui revient (« tous les lundis », « chaque jour », « du lundi au vendredi », « toutes les deux semaines », « chaque mois ») : UN SEUL add_event avec repeat (weekly, daily, weekdays, biweekly, monthly) et date = première occurrence ; until seulement si l'utilisateur donne une fin. Pour arrêter une répétition : update_event avec "repeat":"none".
 - Titre court et propre, en gardant les noms tels quels : « RDV avec Mme Martin », « Dîner chez Léa ».
 - Heure non précisée : start = null (l'application choisira un créneau libre) et indique part_of_day si l'utilisateur dit matin, midi, après-midi ou soir. Durée par défaut : 60 min, appel 30 min, repas 90 min.
 - account = "perso" pour la vie privée (santé, famille, amis, sport, loisirs), sinon "pro".
@@ -1947,10 +1975,10 @@ async function applyActions(r, msg){
           notes.push(`Je l'ai placé à ${hFr(start)}${slot ? ", le premier créneau libre" : ""}. Dis-moi l'heure exacte si besoin.`);
         }
         if (end == null || end <= start) end = Math.min(start + dur, 24*60-1);
-        const ev = {id:newId("e"), title:cleanTxt(a.title) || "Rendez-vous", date, start, end, where:cleanTxt(a.where, 80), acc:a.account === "perso" ? "perso" : "pro", tbc, src:"assistant", place:["work","gym"].includes(a.place) ? a.place : null, createdAt:new Date().toISOString()};
+        const ev = {id:newId("e"), title:cleanTxt(a.title) || "Rendez-vous", date, start, end, where:cleanTxt(a.where, 80), acc:a.account === "perso" ? "perso" : "pro", tbc, src:"assistant", rec:REC_TXT[a.repeat] ? a.repeat : "", until:REC_TXT[a.repeat] ? (validDate(a.until) || "") : "", place:["work","gym"].includes(a.place) ? a.place : null, createdAt:new Date().toISOString()};
         const clash = eventsFor(fromIso(date)).filter(x => x.start < ev.end && x.end > ev.start && x.acc !== "focus");
         await saveEvent(ev);
-        autoTrip(ev.id, ev); msPush(ev);
+        autoTrip(ev.id, ev); if (!ev.rec) msPush(ev);
         msg.cards.push(addCard({kind:"event", id:ev.id, snap:ev}));
         if (clash.length && !tbc) notes.push(`Attention, ça chevauche « ${clash[0].title} ».`);
       } else if (a.type === "update_event" || a.type === "delete_event"){
@@ -1962,6 +1990,8 @@ async function applyActions(r, msg){
         if (a.title) next.title = cleanTxt(a.title);
         if (a.where != null) next.where = cleanTxt(a.where, 80);
         if (validDate(a.date)) next.date = a.date;
+        if (a.repeat !== undefined && a.repeat !== null){ next.rec = REC_TXT[a.repeat] ? a.repeat : ""; if (!next.rec) next.until = ""; if (next.rec && e.msId){ msDropFor(e.id); next.msId = null; next.msAcc = null; } }
+        if (validDate(a.until)) next.until = a.until;
         const ns = parseT(a.start), ne = parseT(a.end);
         if (ns != null){ const len = e.end - e.start; next.start = ns; next.end = ne != null && ne > ns ? ne : Math.min(ns + len, 24*60-1); next.tbc = false; }
         else if (ne != null && ne > next.start) next.end = ne;
@@ -2151,7 +2181,7 @@ async function placesCascade(oldHome, newHome){
     }
     renderPlaces();
     const old = oldHome && oldHome.address;
-    const evs2 = store.events.filter(e => e.date >= TODAY_ISO && e.travel && e.travel.mode && !e.travel.manual && e.where && (!old || !e.travel.from || e.travel.from === old));
+    const evs2 = store.events.filter(e => (e.date >= TODAY_ISO || e.rec) && e.travel && e.travel.mode && !e.travel.manual && e.where && (!old || !e.travel.from || e.travel.from === old));
     for (const e of evs2){
       try {
         const r = await computeTrip(newHome.address, e.where, e.travel.mode);
@@ -2166,7 +2196,7 @@ async function placesCascade(oldHome, newHome){
 async function placeEventsFollow(oldPl, pl){
   const h = home(); if (!oldPl || !oldPl.address || oldPl.address === pl.address || !pl.address) return {pl:0, ev:0};
   let n = 0;
-  for (const e of store.events.filter(e => e.date >= TODAY_ISO && e.where && e.where.trim() === oldPl.address.trim())){
+  for (const e of store.events.filter(e => (e.date >= TODAY_ISO || e.rec) && e.where && e.where.trim() === oldPl.address.trim())){
     let next = {...e, where:pl.address};
     if (e.travel && e.travel.mode && !e.travel.manual && h && h.address){
       try { const r = await computeTrip(h.address, pl.address, e.travel.mode); next.travel = {...e.travel, minOut:r.minOut, minBack:r.minBack, km:r.km, est:r.est, from:h.address, to:r.to}; } catch(err){}
@@ -2343,13 +2373,29 @@ async function autoTrip(id, fallback){
 }
 
 let evs = null, tripSeq = 0;
-function openEvSheet(id){
-  const e = store.events.find(x => x.id === id); if (!e) return;
+function evBlank(dIso){
+  let d = dIso && dIso > TODAY_ISO ? fromIso(dIso) : TODAY, s = d === TODAY ? Math.ceil((nowMin() + 1) / 60) * 60 : 9*60;
+  if (s > 21*60){ d = addDays(TODAY, 1); s = 9*60; }
+  return {id:null, title:"", date:iso(d), start:s, end:s + 60, where:"", acc:"perso", src:"manual"};
+}
+function evsRecUI(){
+  const r = $("#evsRec").value; $("#evsUntilF").hidden = !r;
+  const l = document.querySelector('label[for="evsDate"]'); if (l) l.textContent = r ? "À partir du" : "Date";
+}
+function openEvSheet(id, occ, dIso){
+  const e = id ? store.events.find(x => x.id === id) : evBlank(dIso); if (!e) return;
   const t = e.travel || {};
   evs = {id, mode:t.mode || "", out:t.out !== false, back:t.back !== false, minOut:t.minOut || 0, minBack:t.minBack || 0, km:t.km || 0, est:!!t.est, to:t.to || "", manual:!!t.manual, key:t.mode ? [t.from || "", e.where || "", t.mode].join("|") : "", msg:""};
   $("#evsTitle").value = e.title || ""; $("#evsDate").value = e.date; $("#evsStart").value = fmtT(e.start); $("#evsEnd").value = fmtT(e.end); $("#evsWhere").value = e.where || "";
   $("#evsHead").textContent = e.src === "ics" ? "Rendez-vous importé" : "Rendez-vous";
   const del = $("#evsDel"); del.textContent = "Supprimer"; del.dataset.armed = "";
+  evs.isNew = !id; evs.occ = occ || "";
+  if (!id) $("#evsHead").textContent = "Nouveau rendez-vous";
+  del.hidden = !id; $("#evsDelOne").hidden = true;
+  $("#evsRec").value = e.rec || ""; $("#evsUntil").value = e.until || "";
+  $("#evsAcc").value = e.acc === "perso" ? "perso" : "pro"; $("#evsAccF").hidden = e.acc === "focus";
+  evsRecUI();
+  if (!id) setTimeout(() => { try { $("#evsTitle").focus(); } catch(err){} }, 60);
   $("#evSheet").hidden = false; renderEvs();
   if (evs.mode && !evs.minOut && !evs.minBack) runTrip();
 }
@@ -2411,29 +2457,33 @@ $("#evsBack").addEventListener("change", e => { if (evs) evs.back = e.target.che
 $("#evSheet").addEventListener("click", ev => { if (ev.target.id === "evSheet" || ev.target.closest("[data-evs='close']")) closeEvSheet(); });
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape" && !$("#evSheet").hidden) closeEvSheet();
-  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".wk-ev[data-eid]")){ ev.preventDefault(); openEvSheet(ev.target.dataset.eid); }
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches && ev.target.matches(".wk-ev[data-eid]")){ ev.preventDefault(); openEvSheet(ev.target.dataset.eid, ev.target.dataset.occ); }
 });
 $("#evsDel").addEventListener("click", async ev => {
   const b = ev.currentTarget; if (!evs) return;
-  if (!b.dataset.armed){ b.dataset.armed = "1"; b.textContent = "Confirmer la suppression"; setTimeout(() => { if (b.isConnected && b.dataset.armed){ b.dataset.armed = ""; b.textContent = "Supprimer"; } }, 3500); return; }
+  if (!b.dataset.armed){ b.dataset.armed = "1"; const se = store.events.find(x => x.id === evs.id), one = $("#evsDelOne"); if (se && se.rec && evs.occ){ one.hidden = false; one.textContent = "Seulement le " + shortDate(fromIso(evs.occ)); } b.textContent = se && se.rec ? "Toute la série" : "Confirmer la suppression"; setTimeout(() => { if (b.isConnected && b.dataset.armed){ b.dataset.armed = ""; b.textContent = "Supprimer"; $("#evsDelOne").hidden = true; } }, 6000); return; }
   const id = evs.id; closeEvSheet();
   try { await removeEvent(id); toast("Rendez-vous supprimé"); } catch(e){ dbErr(e); }
 });
 $("#evForm").addEventListener("submit", async ev => {
   ev.preventDefault(); if (!evs) return;
-  const e = store.events.find(x => x.id === evs.id); if (!e){ closeEvSheet(); return; }
+  const isNew = !!evs.isNew, e = isNew ? evBlank() : store.events.find(x => x.id === evs.id); if (!e){ closeEvSheet(); return; }
   const title = $("#evsTitle").value.trim() || e.title, date = $("#evsDate").value || e.date;
   const start = $("#evsStart").value ? toMin($("#evsStart").value) : e.start;
   let end = $("#evsEnd").value ? toMin($("#evsEnd").value) : e.end; if (end <= start) end = Math.min(start + 60, 24*60 - 1);
   const where = $("#evsWhere").value.trim().slice(0, 120), from = tripFrom();
   const travel = evs.mode && (evs.minOut || evs.minBack) ? {mode:evs.mode, out:evs.out, back:evs.back, minOut:evs.minOut || 0, minBack:evs.minBack || 0, km:evs.km || 0, est:!!evs.est, manual:!!evs.manual, from, to:evs.to || ""} : null;
-  const next = {...e, title, date, start, end, where, travel};
+  const rec = REC_TXT[$("#evsRec").value] ? $("#evsRec").value : "", until = rec ? (validDate($("#evsUntil").value) || "") : "";
+  const next = {...e, title, date, start, end, where, travel, rec, until:until && until >= date ? until : "", acc:e.acc === "focus" ? "focus" : $("#evsAcc").value};
+  if (isNew){ next.id = newId("e"); next.src = "manual"; next.tbc = false; next.createdAt = new Date().toISOString(); }
+  if (!isNew && rec && e.msId){ msDropFor(e.id); next.msId = null; next.msAcc = null; }
   if (start !== e.start || end !== e.end) next.tbc = false;
   const btn = $("#evsSave"); btn.disabled = true;
   try {
     if (!home() && from && evs.mode) await put("places", {id:newId("p"), name:"Domicile", kind:"home", address:from, mode:evs.mode, minutes:0, createdAt:new Date().toISOString()});
     if (evs.mode) ls.set("tripMode", evs.mode);
-    await saveEvent(next); msUpdate(next); flashId = next.id; closeEvSheet(); toast("Rendez-vous mis à jour");
+    await saveEvent(next); if (isNew){ if (!rec) msPush(next); if (!travel) autoTrip(next.id, next); } else if (!rec) msUpdate(next);
+    flashId = next.id; closeEvSheet(); toast(isNew ? (rec ? "Rendez-vous ajouté · " + REC_TXT[rec].toLowerCase() : "Rendez-vous ajouté") : "Rendez-vous mis à jour");
   } catch(err){ dbErr(err); } finally { btn.disabled = false; }
 });
 
@@ -2863,7 +2913,7 @@ document.addEventListener("click", async ev => {
   if (ac){ const k = ac.dataset.ac, cid = ac.dataset.c;
     if (k === "undo") undoCard(cid); else if (k === "see") seeCard(cid); else if (k === "tasks") show("tasks"); else if (k === "gym"){ closeSheet(); show("gym"); } else if (k === "goals"){ closeSheet(); show("goals"); } return; }
   const act = ev.target.closest("[data-act]");
-  if (!act){ const ee = ev.target.closest(".wk-ev[data-eid], li[data-eid]"); if (ee && !ev.target.closest("a,button")) openEvSheet(ee.dataset.eid); return; }
+  if (!act){ const ee = ev.target.closest(".wk-ev[data-eid], li[data-eid]"); if (ee && !ev.target.closest("a,button")) openEvSheet(ee.dataset.eid, ee.dataset.occ); return; }
   const A = act.dataset.act;
   if (A === "subnew" || A === "subdel"){ subAction(act, A); return; }
   if (A === "gplus" || A === "gminus"){ goalBump(act.closest("[data-goal]").dataset.goal, A === "gplus" ? 1 : -1); return; }
@@ -2879,7 +2929,8 @@ document.addEventListener("click", async ev => {
   if (A === "editplace"){ placeEditStart(act.closest("[data-pid]").dataset.pid); return; }
   if (A === "delplace"){ if (placeEdit === act.closest("[data-pid]").dataset.pid) placeFormReset(); try { await drop("places", act.closest("[data-pid]").dataset.pid); toast("Lieu supprimé"); } catch(e){ dbErr(e); } return; }
   if (act.dataset.act === "delev"){
-    const id = act.closest("[data-eid]").dataset.eid;
+    const li = act.closest("[data-eid]"), id = li.dataset.eid, occ = li.dataset.occ, se = store.events.find(x => x.id === id);
+    if (se && se.rec && occ){ try { await saveEvent({...se, skip:[...(se.skip || []), occ]}); toast("Retiré le " + shortDate(fromIso(occ)) + " · la série continue"); } catch(e){ dbErr(e); } return; }
     try { await removeEvent(id); toast("Rendez-vous supprimé"); } catch(e){ dbErr(e); }
     return;
   }
@@ -4235,6 +4286,21 @@ document.addEventListener("click", ev => {
 });
 // au retour dans Aube après le raccourci, on rafraîchit l'affichage
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") try { renderIphone(); } catch(e){} });
+
+/* ---------- Rendez-vous : création et répétition ---------- */
+$("#evsRec").addEventListener("change", evsRecUI);
+$("#evsDelOne").addEventListener("click", async () => {
+  if (!evs || !evs.occ) return;
+  const e = store.events.find(x => x.id === evs.id); if (!e) return;
+  const occ = evs.occ; closeEvSheet();
+  try { await saveEvent({...e, skip:[...(e.skip || []), occ]}); toast("Rendez-vous retiré le " + shortDate(fromIso(occ))); } catch(err){ dbErr(err); }
+});
+document.addEventListener("click", ev => {
+  const b = ev.target.closest && ev.target.closest("[data-evnew]"); if (!b) return;
+  if (store.mode === "loading") return;
+  const d = b.dataset.evnew === "week" && typeof weekOffset !== "undefined" && weekOffset > 0 ? iso(addDays(MONDAY0, weekOffset * 7)) : "";
+  openEvSheet(null, "", d);
+});
 })();
 </script>
 </body>
